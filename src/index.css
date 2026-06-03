@@ -1139,473 +1139,456 @@ body {
 
 .seg-provider { font-size: 12px; color: var(--gray-400); }
 
-/* Train options picker */
+/* Train options picker — mobile-first */
+.train-panel,
 .train-options-panel {
-  margin-top: 4px;
+  margin-top: 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: #fafbfc;
+  background: #f8f9fa;
   overflow: hidden;
 }
 
-.train-options-header {
+.train-panel-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 10px;
-  background: linear-gradient(180deg, #e8f5e9 0%, #f1f8f4 100%);
-  border-bottom: 1px solid #c8e6c9;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, var(--blue-light) 0%, #f5f8ff 100%);
+  border-bottom: 1px solid #d0e3ff;
 }
 
-.train-options-title {
+@media (min-width: 520px) {
+  .train-panel-head {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.train-panel-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: #1b5e20;
+  color: var(--blue-dark);
 }
 
-.train-options-sub {
+.train-panel-sub {
   margin: 4px 0 0;
   font-size: 12px;
+  line-height: 1.4;
   color: var(--gray-600);
 }
 
-.train-options-count {
-  color: var(--gray-500);
-}
-
-.train-options-date {
-  font-weight: 600;
-  color: #2e7d32;
-}
-
-.train-travel-date-chip {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: #e3f2fd;
-  color: #1565c0;
-}
-
-.train-connection-note {
-  margin: 0 16px 10px;
-  padding: 10px 12px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #3c4043;
-  background: #fff8e1;
-  border: 1px solid #ffe082;
-  border-radius: 6px;
-}
-
-.train-connection-note strong {
-  color: #e65100;
-}
-
-.train-options-empty {
-  margin: 12px 16px;
-  padding: 16px;
-  text-align: center;
-  font-size: 13px;
-  color: #5f6368;
-  background: #fafafa;
-  border-radius: 6px;
-  border: 1px dashed #dadce0;
-}
-
-.train-badge.night {
-  background: #ede7f6;
-  color: #5e35b1;
-}
-
-.train-buffer-chip {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.train-options-refresh {
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border: 1px solid #a5d6a7;
-  border-radius: var(--radius-sm);
-  background: white;
-  color: #2e7d32;
-  cursor: pointer;
-}
-
-.train-options-refresh:hover:not(:disabled) {
-  background: #e8f5e9;
-}
-
-.train-options-refresh:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.train-sort-row {
+.train-panel-actions {
   display: flex;
-  align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  background: white;
-  border-bottom: 1px solid var(--gray-100);
   flex-wrap: wrap;
 }
 
-.train-sort-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--gray-500);
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.train-sort-pill {
+.train-panel-btn {
   font-size: 12px;
   font-weight: 600;
-  padding: 5px 12px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #a4c2f4;
+  background: white;
+  color: var(--blue-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.train-panel-btn--green {
+  background: #0d7a4a;
+  border-color: #0d7a4a;
+  color: white;
+}
+
+.train-panel-note-wrap {
+  padding: 0 12px 8px;
+  background: #fff8e1;
+  border-bottom: 1px solid #ffe082;
+}
+
+.train-panel-note-toggle {
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e65100;
+  background: none;
+  border: none;
+  padding: 10px 2px;
+  cursor: pointer;
+}
+
+.train-panel-note {
+  margin: 0 2px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #3c4043;
+}
+
+.train-panel-empty {
+  margin: 12px 14px;
+  padding: 14px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--gray-600);
+  background: white;
+  border-radius: 8px;
+  border: 1px dashed var(--gray-300);
+}
+
+.train-panel-sort {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  background: white;
+  border-bottom: 1px solid var(--gray-100);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.train-panel-sort-btn {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
   border-radius: 20px;
   border: 1px solid var(--gray-200);
   background: white;
   color: var(--gray-700);
   cursor: pointer;
-  transition: all 0.15s;
 }
 
-.train-sort-pill:hover {
-  border-color: #81c784;
-  color: #2e7d32;
-}
-
-.train-sort-pill.active {
-  background: #2e7d32;
-  border-color: #2e7d32;
+.train-panel-sort-btn.active {
+  background: var(--blue-primary);
+  border-color: var(--blue-primary);
   color: white;
 }
 
-.train-options-loading {
+.train-panel-loading {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 32px 16px;
+  padding: 28px 16px;
   font-size: 13px;
   color: var(--gray-600);
 }
 
-.train-options-list {
-  max-height: 420px;
+.train-panel-list {
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: min(70vh, 520px);
   overflow-y: auto;
-  padding: 8px;
-  background: white;
+  -webkit-overflow-scrolling: touch;
 }
 
-.train-option-card {
+.train-panel-more-trains {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 0 10px 12px;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue-primary);
+  background: white;
+  border: 1px dashed #a4c2f4;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Single train card */
+.train-card {
+  background: white;
   border: 1px solid var(--gray-200);
-  border-radius: var(--radius-md);
-  margin-bottom: 8px;
-  padding: 12px 14px;
+  border-radius: 12px;
+  padding: 12px;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
-  background: white;
 }
 
-.train-option-card:last-child {
-  margin-bottom: 0;
+.train-card:active {
+  transform: scale(0.995);
 }
 
-.train-option-card:hover {
-  border-color: #81c784;
-  box-shadow: 0 1px 4px rgba(46, 125, 50, 0.12);
-}
-
-.train-option-card.selected {
-  border-color: #2e7d32;
+.train-card.is-selected {
+  border-color: var(--blue-primary);
   border-width: 2px;
-  padding: 11px 13px;
-  background: #f1f8f4;
-  box-shadow: 0 2px 8px rgba(46, 125, 50, 0.15);
+  padding: 11px;
+  background: #f5f8ff;
+  box-shadow: 0 2px 12px rgba(26, 86, 219, 0.12);
 }
 
-.train-option-main {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  gap: 12px;
-  align-items: center;
+.train-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-@media (max-width: 640px) {
-  .train-option-main {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 
-      "select info price"
-      "select times times";
-  }
-  .train-option-select { grid-area: select; }
-  .train-option-info { grid-area: info; }
-  .train-option-price { grid-area: price; text-align: right; }
-  .train-option-times { 
-    grid-area: times; 
-    margin-top: 8px;
-    background: #f8f9fa;
-    padding: 8px;
-    border-radius: 6px;
-  }
-  .train-options-header-actions {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    margin-top: 4px;
-  }
-  .train-time-block { text-align: left; }
-  .train-time-block.align-right { text-align: right; }
-  .train-option-card { padding: 10px; }
-}
-
-.train-radio {
-  display: block;
-  width: 18px;
-  height: 18px;
+.train-card-radio {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
   border-radius: 50%;
   border: 2px solid var(--gray-400);
   background: white;
 }
 
-.train-radio.on {
-  border-color: #2e7d32;
-  background: #2e7d32;
-  box-shadow: inset 0 0 0 3px white;
+.train-card-radio.on {
+  border-color: var(--blue-primary);
+  background: var(--blue-primary);
+  box-shadow: inset 0 0 0 4px white;
 }
 
-.train-option-number {
-  font-size: 16px;
-  font-weight: 800;
-  color: #1565c0;
-  margin-right: 8px;
+.train-card-identity {
+  flex: 1;
+  min-width: 0;
 }
 
-.train-option-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--gray-900);
-  margin-top: 2px;
-}
-
-.train-option-route {
-  font-size: 11px;
-  color: var(--gray-500);
-  margin-top: 3px;
-}
-
-.train-option-top {
+.train-card-title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
 
-.train-badge {
-  font-size: 10px;
+.train-card-no {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1565c0;
+  letter-spacing: -0.02em;
+}
+
+.train-card-badge {
+  font-size: 9px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 3px 6px;
   border-radius: 4px;
   text-transform: uppercase;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.03em;
 }
 
-.train-badge.rec {
-  background: #e3f2fd;
-  color: #1565c0;
-}
+.train-card-badge--rec { background: #e3f2fd; color: #1565c0; }
+.train-card-badge--night { background: #ede7f6; color: #5e35b1; }
+.train-card-badge--fast { background: var(--blue-light); color: var(--blue-primary); }
+.train-card-badge--cheap { background: #fff3e0; color: #e65100; }
 
-.train-badge.fast {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.train-badge.cheap {
-  background: #fff3e0;
-  color: #e65100;
-}
-
-.train-option-times {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 200px;
-}
-
-.train-time-block {
-  display: flex;
-  flex-direction: column;
-  min-width: 72px;
-}
-
-.train-time-block.align-right {
-  text-align: right;
-}
-
-.train-time-val {
-  font-size: 15px;
-  font-weight: 700;
+.train-card-name {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--gray-900);
-}
-
-.train-time-stn {
-  font-size: 10px;
-  color: var(--gray-500);
-  max-width: 90px;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.train-time-mid {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  min-width: 48px;
-}
-
-.train-time-dur {
-  font-size: 11px;
-  font-weight: 600;
-  color: #2e7d32;
-}
-
-.train-time-line {
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, #c8e6c9, #2e7d32, #c8e6c9);
-  margin-top: 4px;
-  border-radius: 1px;
-}
-
-.train-option-price {
+.train-card-price-block {
+  flex-shrink: 0;
   text-align: right;
-  min-width: 64px;
 }
 
-.train-price-val {
+.train-card-price-from {
   display: block;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--orange);
-}
-
-.train-price-note {
-  font-size: 10px;
-  color: var(--gray-400);
-}
-
-.train-price-from {
-  display: block;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   color: var(--gray-500);
   text-transform: uppercase;
 }
 
-.train-fares-inline {
-  display: flex;
-  flex-wrap: wrap;
+.train-card-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--orange);
+  line-height: 1.1;
+}
+
+.train-card-price--na {
+  color: var(--gray-400);
+}
+
+.train-card-price-hint {
+  display: block;
+  font-size: 9px;
+  color: var(--gray-500);
+}
+
+.train-card-timeline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 8px;
+  background: #f4f6f8;
+  border-radius: 8px;
+}
+
+.train-card-time {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.train-card-time--end {
+  text-align: right;
+}
+
+.train-card-clock {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.train-card-stn {
+  font-size: 11px;
+  color: var(--gray-500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.train-card-mid {
+  text-align: center;
+  padding: 0 4px;
+}
+
+.train-card-dur {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue-primary);
+  white-space: nowrap;
+}
+
+.train-card-fares-scroll {
+  display: flex;
   gap: 6px;
   margin-top: 10px;
-  padding: 8px 10px;
-  background: #f0f7ff;
-  border: 1px solid #d0e3ff;
-  border-radius: var(--radius-sm);
+  padding-bottom: 2px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
-.train-fares-inline-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--gray-600);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  margin-right: 4px;
+.train-card-fares-scroll::-webkit-scrollbar {
+  display: none;
 }
 
-.train-fare-chip {
+.train-card-fare-pill {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 5px 10px;
+  background: #eef3ff;
+  border: 1px solid #c5d8f8;
+  border-radius: 20px;
   font-size: 11px;
+}
+
+.train-card-fare-pill.is-default {
+  border-color: var(--blue-primary);
+  background: #dce8fd;
+}
+
+.train-card-fare-cls {
+  font-weight: 800;
+  color: var(--blue-primary);
+}
+
+.train-card-fare-amt {
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+.train-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gray-100);
+}
+
+.train-card-hub-ok {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2e7d32;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.train-card-more {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue-primary);
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.train-card-drawer {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--gray-50);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.train-card-drawer-line {
+  margin: 0 0 6px;
+  color: var(--gray-800);
+}
+
+.train-card-drawer-muted {
+  color: var(--gray-500);
+  font-size: 11px;
+}
+
+.train-card-drawer-seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.train-card-seat-tag {
+  font-size: 10px;
   padding: 4px 8px;
   background: white;
   border: 1px solid var(--gray-200);
   border-radius: 4px;
 }
 
-.train-fare-chip.highlight {
-  border-color: var(--blue-primary);
-  background: #e8f0fe;
-}
-
-.train-fare-chip-cls {
-  font-weight: 800;
-  color: var(--blue-primary);
-}
-
-.train-fare-chip-amt {
-  font-weight: 700;
-  color: var(--gray-800);
-}
-
-.train-option-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--gray-200);
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.train-runs-on {
-  font-size: 11px;
-  color: var(--gray-600);
-}
-
-.train-details-toggle {
-  font-size: 11px;
+.train-card-book {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
   font-weight: 600;
-  color: #1565c0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
+  color: #0d7a4a;
+  text-decoration: none;
 }
 
-.train-details-toggle:hover {
-  text-decoration: underline;
-}
-
-.train-option-expanded {
-  margin-top: 10px;
-  padding: 10px;
-  background: var(--gray-50);
-  border-radius: var(--radius-sm);
-}
-
-.train-seats-grid,
+/* RouteDetail — train seat chips on segment row */
 .train-seats-inline {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-top: 8px;
 }
 
 .train-seat-chip {
@@ -1617,71 +1600,17 @@ body {
   color: var(--gray-700);
 }
 
-.train-fares-grid {
-  margin-bottom: 10px;
-}
-
-.train-fares-title {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--gray-500);
-  margin-bottom: 6px;
-}
-
-.train-fare-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: white;
-  border: 1px solid var(--gray-200);
-  margin-bottom: 4px;
-}
-
-.train-fare-row.selected {
-  border-color: var(--blue-primary);
-  background: #eef3ff;
-}
-
-.train-fare-class {
-  font-weight: 700;
-  color: var(--blue-primary);
-}
-
-.train-price-class {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--blue-primary);
-}
-
 .seg-price-class {
   font-size: 11px;
   font-weight: 600;
   color: var(--gray-500);
 }
 
-.train-no-seats {
-  font-size: 11px;
-  color: var(--gray-500);
-  margin: 0 0 8px;
-}
-
-.train-options-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
 .train-confirmtkt-btn {
   display: inline-flex;
   align-items: center;
   padding: 8px 14px;
-  background: #0d7a4a;
+  background: var(--blue-primary);
   color: var(--white);
   font-size: 12px;
   font-weight: 600;
@@ -1691,7 +1620,7 @@ body {
 }
 
 .train-confirmtkt-btn:hover {
-  background: #096340;
+  background: var(--blue-dark);
   color: var(--white);
 }
 
@@ -1700,7 +1629,7 @@ body {
   margin-top: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: #0d7a4a;
+  color: var(--blue-primary);
   text-decoration: none;
 }
 
@@ -1713,7 +1642,7 @@ body {
   align-items: center;
   margin-top: 12px;
   padding: 10px 16px;
-  background: #0d7a4a;
+  background: var(--blue-primary);
   color: var(--white);
   font-size: 13px;
   font-weight: 600;
@@ -1722,7 +1651,7 @@ body {
 }
 
 .book-confirmtkt-btn:hover {
-  background: #096340;
+  background: var(--blue-dark);
   color: var(--white);
 }
 
@@ -1744,15 +1673,15 @@ body {
   padding: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: #2e7d32;
+  color: var(--blue-primary);
   background: white;
-  border: 1px dashed #a5d6a7;
+  border: 1px dashed #a4c2f4;
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .train-show-more:hover {
-  background: #e8f5e9;
+  background: var(--blue-light);
 }
 
 .book-kiwi-btn {

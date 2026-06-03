@@ -26,16 +26,185 @@ const parseTime = (t) => {
 const shortTrainName = (name) => {
   if (!name) return 'Train';
   const parts = name.trim().split(/\s+/);
-  if (parts.length <= 4) return name;
+  if (parts.length <= 3) return name;
   const typeIdx = parts.findIndex((p) =>
     /^(EXPRESS|EXP|MAIL|SF|SUPERFAST|PASS|PASSENGER|SPL|SPECIAL|RAJDHANI|SHATABDI|DURONTO)$/i.test(p)
   );
   if (typeIdx >= 0) return parts.slice(Math.max(0, typeIdx - 1)).join(' ');
-  return parts.slice(-3).join(' ');
+  return parts.slice(-2).join(' ');
+};
+
+const shortStation = (name) => {
+  if (!name) return '—';
+  return name.replace(/\s+Junction$/i, ' Jn').replace(/\s+\(.*\)/, '');
 };
 
 const hasUsefulSeats = (seats) =>
   Array.isArray(seats) && seats.some((s) => s && !/no\s*data/i.test(s));
+
+function primaryBadge(opt, sortBy, sorted) {
+  if (opt.isRecommended) return { key: 'rec', label: 'Best for flight' };
+  if (opt.isPreviousDayTrain) return { key: 'night', label: 'Night before' };
+  if (
+    sortBy === 'price' &&
+    (minFareFromClasses(opt.fareByClass) ?? opt.cost) ===
+      Math.min(...sorted.map((t) => minFareFromClasses(t.fareByClass) ?? t.cost ?? 99999))
+  ) {
+    return { key: 'cheap', label: 'Lowest fare' };
+  }
+  if (
+    sortBy === 'duration' &&
+    opt.duration === Math.min(...sorted.map((t) => t.duration || 9999))
+  ) {
+    return { key: 'fast', label: 'Fastest' };
+  }
+  return null;
+}
+
+function TrainOptionCard({
+  opt,
+  isSelected,
+  isExpanded,
+  onSelect,
+  onToggleExpand,
+  formatDur,
+  formatBuffer,
+  connectionBufferMins,
+  travelDate,
+  dateLabel,
+  fromStationCode,
+  toStationCode,
+  sortBy,
+  sorted,
+}) {
+  const key = opt.trainNumber || opt.id;
+  const price = displayTrainPrice(opt);
+  const fareRows = fareByClassRows(opt.fareByClass);
+  const badge = primaryBadge(opt, sortBy, sorted);
+  const trainBookUrl = getConfirmTktUrlForTrain(
+    {
+      originStationCode: opt.originStationCode || fromStationCode,
+      destinationStationCode: opt.destinationStationCode || toStationCode,
+      travelDate: opt.travelDate || travelDate,
+    },
+    travelDate
+  );
+  const hubOk =
+    opt.bufferBeforeFlightMins != null &&
+    opt.bufferBeforeFlightMins >= connectionBufferMins &&
+    opt.bufferBeforeFlightMins < 24 * 60;
+
+  return (
+    <article
+      className={`train-card ${isSelected ? 'is-selected' : ''}`}
+      onClick={() => onSelect(opt)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && onSelect(opt)}
+    >
+      <div className="train-card-head">
+        <span className={`train-card-radio ${isSelected ? 'on' : ''}`} aria-hidden />
+        <div className="train-card-identity">
+          <div className="train-card-title-row">
+            <span className="train-card-no">{opt.trainNumber || '—'}</span>
+            {badge && <span className={`train-card-badge train-card-badge--${badge.key}`}>{badge.label}</span>}
+          </div>
+          <p className="train-card-name">{shortTrainName(opt.trainName)}</p>
+        </div>
+        <div className="train-card-price-block">
+          {price.amount ? (
+            <>
+              {price.from && <span className="train-card-price-from">from</span>}
+              <span className="train-card-price">{price.amount}</span>
+            </>
+          ) : (
+            <>
+              <span className="train-card-price train-card-price--na">—</span>
+              <span className="train-card-price-hint">Check IRCTC</span>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="train-card-timeline" onClick={(e) => e.stopPropagation()}>
+        <div className="train-card-time">
+          <span className="train-card-clock">{opt.departureTime || '--:--'}</span>
+          <span className="train-card-stn">{shortStation(opt.originName)}</span>
+        </div>
+        <div className="train-card-mid">
+          <span className="train-card-dur">{formatDur(opt.duration)}</span>
+        </div>
+        <div className="train-card-time train-card-time--end">
+          <span className="train-card-clock">{opt.arrivalTime || '--:--'}</span>
+          <span className="train-card-stn">{shortStation(opt.destinationName)}</span>
+        </div>
+      </div>
+
+      {fareRows.length > 0 && (
+        <div className="train-card-fares-scroll" onClick={(e) => e.stopPropagation()}>
+          {fareRows.map((row) => (
+            <span
+              key={row.class}
+              className={`train-card-fare-pill ${row.class === opt.fareClass ? 'is-default' : ''}`}
+            >
+              <span className="train-card-fare-cls">{row.class}</span>
+              <span className="train-card-fare-amt">₹{row.fare.toLocaleString('en-IN')}</span>
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="train-card-foot">
+        {hubOk && (
+          <span className="train-card-hub-ok">✓ {formatBuffer(opt.bufferBeforeFlightMins)} at hub</span>
+        )}
+        <button
+          type="button"
+          className="train-card-more"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleExpand();
+          }}
+        >
+          {isExpanded ? 'Less' : 'Details'}
+        </button>
+      </div>
+
+      {isExpanded && (
+        <div className="train-card-drawer" onClick={(e) => e.stopPropagation()}>
+          {dateLabel && (
+            <p className="train-card-drawer-line">
+              {opt.isPreviousDayTrain ? 'Board' : 'Travel'}:{' '}
+              {formatTravelDate(opt.travelDate || travelDate)}
+            </p>
+          )}
+          {(opt.fullRouteOrigin || opt.fullRouteDestination) && (
+            <p className="train-card-drawer-line train-card-drawer-muted">
+              Full route: {opt.fullRouteOrigin} → {opt.fullRouteDestination}
+            </p>
+          )}
+          {opt.runsOn && (
+            <p className="train-card-drawer-line train-card-drawer-muted">Runs {opt.runsOn}</p>
+          )}
+          {hasUsefulSeats(opt.seatAvailability) && (
+            <div className="train-card-drawer-seats">
+              {opt.seatAvailability.map((s, i) => (
+                <span key={i} className="train-card-seat-tag">
+                  {s}
+                </span>
+              ))}
+            </div>
+          )}
+          {trainBookUrl ? (
+            <a className="train-card-book" href={trainBookUrl} target="_blank" rel="noreferrer">
+              Book on ConfirmTkt ↗
+            </a>
+          ) : null}
+        </div>
+      )}
+    </article>
+  );
+}
 
 export const TrainOptionsPanel = ({
   options,
@@ -73,9 +242,11 @@ export const TrainOptionsPanel = ({
     if (h > 0) return `${h}h`;
     return `${m}m`;
   };
+
   const [sortBy, setSortBy] = useState('departure');
   const [showAll, setShowAll] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
+  const [noteOpen, setNoteOpen] = useState(false);
 
   const sorted = useMemo(() => {
     const list = [...(options || [])];
@@ -102,73 +273,62 @@ export const TrainOptionsPanel = ({
   if (!options?.length && !loading) return null;
 
   return (
-    <div className="train-options-panel">
-      <div className="train-options-header">
-        <div>
-          <h3 className="train-options-title">Choose your train</h3>
-          <p className="train-options-sub">
+    <div className="train-panel">
+      <header className="train-panel-head">
+        <div className="train-panel-head-text">
+          <h3 className="train-panel-title">Choose train</h3>
+          <p className="train-panel-sub">
             {originName} → {destName}
-            {dateLabel && (
-              <span className="train-options-date" title={dateLabelLong || undefined}>
-                {' '}
-                · 📅 {dateLabel}
-              </span>
-            )}
-            {total > sorted.length && (
-              <span className="train-options-count">
-                {' '}
-                · Showing {sorted.length} of {total} trains
-              </span>
-            )}
-            {total <= sorted.length && total > 0 && (
-              <span className="train-options-count"> · {total} trains found</span>
-            )}
+            {dateLabel && <span> · {dateLabel}</span>}
+            {total > 0 && <span> · {total} found</span>}
           </p>
         </div>
-        <div className="train-options-header-actions">
-          {panelBookUrl && (
-            <a
-              className="train-confirmtkt-btn"
-              href={panelBookUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => e.stopPropagation()}
-            >
-              Book on ConfirmTkt ↗
-            </a>
-          )}
+        <div className="train-panel-actions">
           {onRefresh && (
-            <button type="button" className="train-options-refresh" onClick={onRefresh} disabled={loading}>
-              {loading ? 'Updating…' : 'Refresh'}
+            <button
+              type="button"
+              className="train-panel-btn"
+              onClick={onRefresh}
+              disabled={loading}
+            >
+              {loading ? '…' : 'Refresh'}
             </button>
           )}
+          {panelBookUrl && (
+            <a className="train-panel-btn train-panel-btn--green" href={panelBookUrl} target="_blank" rel="noreferrer">
+              ConfirmTkt
+            </a>
+          )}
         </div>
-      </div>
+      </header>
 
-      <div className="train-connection-note">
-        {flightDepartureTime ? (
-          <>
-            Matched to <strong>this option&apos;s flight</strong>
-            {flightHubName ? <> from {flightHubName}</> : null} departing at{' '}
-            <strong>{flightDepartureTime}</strong>.{' '}
-          </>
-        ) : null}
-        Only trains that reach the hub at least{' '}
-        <strong>{formatBuffer(connectionBufferMins)}</strong> before that departure
-        {cabToAirportMins > 0 && (
-          <> (after ~{formatBuffer(cabToAirportMins)} cab to airport)</>
-        )}
-        . {usedPreviousDay && 'Including overnight trains from the previous day.'}
-      </div>
-
-      {options?.length === 0 && !loading && (
-        <div className="train-options-empty">
-          No trains arrive in time for this flight. Try an earlier flight or a different hub.
+      {flightDepartureTime && (
+        <div className="train-panel-note-wrap">
+          <button
+            type="button"
+            className="train-panel-note-toggle"
+            onClick={() => setNoteOpen((o) => !o)}
+            aria-expanded={noteOpen}
+          >
+            Flight connection rules {noteOpen ? '▾' : '▸'}
+          </button>
+          {noteOpen && (
+            <p className="train-panel-note">
+              Hub arrival ≥ <strong>{formatBuffer(connectionBufferMins)}</strong> before flight at{' '}
+              <strong>{flightDepartureTime}</strong>
+              {flightHubName ? <> ({flightHubName})</> : null}
+              {cabToAirportMins > 0 && <> · ~{formatBuffer(cabToAirportMins)} cab</>}.
+              {usedPreviousDay && ' Overnight trains included.'}
+            </p>
+          )}
         </div>
       )}
 
-      <div className="train-sort-row">
-        <span className="train-sort-label">Sort by</span>
+      {options?.length === 0 && !loading && (
+        <p className="train-panel-empty">No trains reach the hub in time for this flight.</p>
+      )}
+
+      <div className="train-panel-sort">
         {[
           { id: 'departure', label: 'Departure' },
           { id: 'duration', label: 'Fastest' },
@@ -177,7 +337,7 @@ export const TrainOptionsPanel = ({
           <button
             key={id}
             type="button"
-            className={`train-sort-pill ${sortBy === id ? 'active' : ''}`}
+            className={`train-panel-sort-btn ${sortBy === id ? 'active' : ''}`}
             onClick={() => setSortBy(id)}
           >
             {label}
@@ -186,211 +346,44 @@ export const TrainOptionsPanel = ({
       </div>
 
       {loading && (
-        <div className="train-options-loading">
+        <div className="train-panel-loading">
           <div className="spinner" />
-          <span>Loading trains from Indian Railways…</span>
+          <span>Loading trains…</span>
         </div>
       )}
 
-      <div className="train-options-list">
+      <div className="train-panel-list">
         {visible.map((opt) => {
           const key = opt.trainNumber || opt.id;
-          const isSelected = key === selectedKey;
-          const isExpanded = expandedId === key;
-          const trainBookUrl = getConfirmTktUrlForTrain(
-            {
-              originStationCode: opt.originStationCode || fromStationCode,
-              destinationStationCode: opt.destinationStationCode || toStationCode,
-              travelDate: opt.travelDate || travelDate,
-            },
-            travelDate
-          );
-
           return (
-            <div
+            <TrainOptionCard
               key={key}
-              className={`train-option-card ${isSelected ? 'selected' : ''}`}
-              onClick={() => onSelect(opt)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && onSelect(opt)}
-            >
-              <div className="train-option-main">
-                <div className="train-option-select">
-                  <span className={`train-radio ${isSelected ? 'on' : ''}`} aria-hidden />
-                </div>
-
-                <div className="train-option-info">
-                  <div className="train-option-top">
-                    <span className="train-option-number">{opt.trainNumber || '—'}</span>
-                    {opt.isRecommended && <span className="train-badge rec">Best for flight</span>}
-                    {opt.isPreviousDayTrain && (
-                      <span className="train-badge night">Night before</span>
-                    )}
-                    {sortBy === 'duration' &&
-                      opt.duration === Math.min(...sorted.map((t) => t.duration || 9999)) && (
-                        <span className="train-badge fast">Fastest</span>
-                      )}
-                    {sortBy === 'price' &&
-                      (minFareFromClasses(opt.fareByClass) ?? opt.cost) ===
-                        Math.min(
-                          ...sorted.map((t) => minFareFromClasses(t.fareByClass) ?? t.cost ?? 99999)
-                        ) && (
-                        <span className="train-badge cheap">Lowest fare</span>
-                      )}
-                  </div>
-                  <div className="train-option-name">{shortTrainName(opt.trainName)}</div>
-                  {(opt.fullRouteOrigin || opt.fullRouteDestination) && (
-                    <div className="train-option-route">
-                      {opt.fullRouteOrigin} → {opt.fullRouteDestination}
-                    </div>
-                  )}
-                </div>
-
-                <div className="train-option-times">
-                  <div className="train-time-block">
-                    <span className="train-time-val">{opt.departureTime || '--:--'}</span>
-                    <span className="train-time-stn">{opt.originName}</span>
-                  </div>
-                  <div className="train-time-mid">
-                    <span className="train-time-dur">{formatDur(opt.duration)}</span>
-                    <span className="train-time-line" />
-                  </div>
-                  <div className="train-time-block align-right">
-                    <span className="train-time-val">{opt.arrivalTime || '--:--'}</span>
-                    <span className="train-time-stn">{opt.destinationName}</span>
-                  </div>
-                </div>
-
-                <div className="train-option-price">
-                  {(() => {
-                    const p = displayTrainPrice(opt);
-                    return p.amount ? (
-                      <>
-                        {p.from && <span className="train-price-from">from</span>}
-                        <span className="train-price-val">{p.amount}</span>
-                        <span className="train-price-note">{p.note}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="train-price-val train-price-unknown">Fare —</span>
-                        {p.missingReason && (
-                          <span className="train-price-note" title={p.missingReason}>
-                            Not on erail
-                          </span>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-              </div>
-
-              {fareByClassRows(opt.fareByClass).length > 0 && (
-                <div className="train-fares-inline" onClick={(e) => e.stopPropagation()}>
-                  <span className="train-fares-inline-label">By class</span>
-                  {fareByClassRows(opt.fareByClass).map((row) => (
-                    <span
-                      key={row.class}
-                      className={`train-fare-chip ${row.class === opt.fareClass ? 'highlight' : ''}`}
-                      title={`${row.class} General quota (erail.in)`}
-                    >
-                      <span className="train-fare-chip-cls">{row.class}</span>
-                      <span className="train-fare-chip-amt">₹{row.fare.toLocaleString('en-IN')}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {(opt.runsOn ||
-                hasUsefulSeats(opt.seatAvailability) ||
-                fareByClassRows(opt.fareByClass).length > 0) && (
-                <div className="train-option-meta">
-                  {dateLabel && (
-                    <span className="train-travel-date-chip">
-                      {opt.isPreviousDayTrain ? 'Board: ' : 'Travel: '}
-                      {formatTravelDate(opt.travelDate || travelDate)}
-                    </span>
-                  )}
-                  {opt.bufferBeforeFlightMins != null &&
-                    opt.bufferBeforeFlightMins >= connectionBufferMins &&
-                    opt.bufferBeforeFlightMins < 24 * 60 && (
-                    <span className="train-buffer-chip" title="Time at hub after train + cab, before flight">
-                      ✓ {formatBuffer(opt.bufferBeforeFlightMins)} at hub before flight
-                    </span>
-                  )}
-                  {opt.runsOn && (
-                    <span className="train-runs-on" title="Weekly schedule">
-                      Runs {opt.runsOn}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className="train-details-toggle"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setExpandedId(isExpanded ? null : key);
-                    }}
-                  >
-                    {isExpanded ? 'Less detail' : 'More detail'}
-                  </button>
-                </div>
-              )}
-
-              {isExpanded && (
-                <div className="train-option-expanded" onClick={(e) => e.stopPropagation()}>
-                  {fareByClassRows(opt.fareByClass).length > 0 && (
-                    <div className="train-fares-grid">
-                      <div className="train-fares-title">Fares by class (erail · General quota)</div>
-                      {fareByClassRows(opt.fareByClass).map((row) => (
-                        <div
-                          key={row.class}
-                          className={`train-fare-row ${row.class === opt.fareClass ? 'selected' : ''}`}
-                        >
-                          <span className="train-fare-class">{row.class}</span>
-                          <span className="train-fare-amt">₹{row.fare.toLocaleString('en-IN')}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {hasUsefulSeats(opt.seatAvailability) ? (
-                    <div className="train-seats-grid">
-                      <div className="train-fares-title">Availability</div>
-                      {opt.seatAvailability.map((s, i) => (
-                        <span key={i} className="train-seat-chip">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="train-no-seats">Seat availability not listed — check ConfirmTkt when booking.</p>
-                  )}
-                  {trainBookUrl ? (
-                    <a
-                      className="train-confirmtkt-link"
-                      href={trainBookUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Book on ConfirmTkt ↗
-                    </a>
-                  ) : (
-                    <p className="train-no-seats">Station codes unavailable for ConfirmTkt link.</p>
-                  )}
-                </div>
-              )}
-            </div>
+              opt={opt}
+              isSelected={key === selectedKey}
+              isExpanded={expandedId === key}
+              onSelect={onSelect}
+              onToggleExpand={() => setExpandedId(expandedId === key ? null : key)}
+              formatDur={formatDur}
+              formatBuffer={formatBuffer}
+              connectionBufferMins={connectionBufferMins}
+              travelDate={travelDate}
+              dateLabel={dateLabel}
+              fromStationCode={fromStationCode}
+              toStationCode={toStationCode}
+              sortBy={sortBy}
+              sorted={sorted}
+            />
           );
         })}
       </div>
 
       {hidden > 0 && (
-        <button type="button" className="train-show-more" onClick={() => setShowAll(true)}>
-          Show {hidden} more train{hidden > 1 ? 's' : ''}
+        <button type="button" className="train-panel-more-trains" onClick={() => setShowAll(true)}>
+          Show {hidden} more
         </button>
       )}
       {showAll && sorted.length > INITIAL_VISIBLE && (
-        <button type="button" className="train-show-more" onClick={() => setShowAll(false)}>
+        <button type="button" className="train-panel-more-trains" onClick={() => setShowAll(false)}>
           Show fewer
         </button>
       )}
