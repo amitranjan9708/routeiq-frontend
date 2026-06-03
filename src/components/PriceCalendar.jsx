@@ -7,9 +7,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const formatPrice = (n) => {
   if (n == null || n <= 0) return null;
-  if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
-  if (n >= 1000) return `₹${Math.round(n / 1000)}k`;
-  return `₹${n}`;
+  return `₹${n.toLocaleString('en-IN')}`;
 };
 
 export const PriceCalendar = ({

@@ -1508,6 +1508,61 @@ body {
   color: var(--gray-400);
 }
 
+.train-price-from {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--gray-500);
+  text-transform: uppercase;
+}
+
+.train-fares-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #f0f7ff;
+  border: 1px solid #d0e3ff;
+  border-radius: var(--radius-sm);
+}
+
+.train-fares-inline-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-right: 4px;
+}
+
+.train-fare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 4px 8px;
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: 4px;
+}
+
+.train-fare-chip.highlight {
+  border-color: var(--blue-primary);
+  background: #e8f0fe;
+}
+
+.train-fare-chip-cls {
+  font-weight: 800;
+  color: var(--blue-primary);
+}
+
+.train-fare-chip-amt {
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
 .train-option-meta {
   display: flex;
   align-items: center;
@@ -1560,6 +1615,53 @@ body {
   border: 1px solid var(--gray-200);
   border-radius: 4px;
   color: var(--gray-700);
+}
+
+.train-fares-grid {
+  margin-bottom: 10px;
+}
+
+.train-fares-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray-500);
+  margin-bottom: 6px;
+}
+
+.train-fare-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: white;
+  border: 1px solid var(--gray-200);
+  margin-bottom: 4px;
+}
+
+.train-fare-row.selected {
+  border-color: var(--blue-primary);
+  background: #eef3ff;
+}
+
+.train-fare-class {
+  font-weight: 700;
+  color: var(--blue-primary);
+}
+
+.train-price-class {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue-primary);
+}
+
+.seg-price-class {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-500);
 }
 
 .train-no-seats {
@@ -1878,26 +1980,44 @@ body {
   .main-layout { grid-template-columns: 1fr; }
   .sidebar-panel { display: none; }
   .flight-card-top {
-    grid-template-columns: 72px minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    gap: 12px 0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
   }
+  .airline-col {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    border-right: none;
+    border-bottom: 1px dashed var(--gray-200);
+    padding: 0 0 12px 0;
+    gap: 2px 12px;
+  }
+  .airline-logo { grid-row: 1 / span 2; margin: 0; }
+  .airline-name { text-align: left; grid-column: 2; grid-row: 1; align-self: end; font-size: 14px; }
+  .airline-flight { text-align: left; grid-column: 2; grid-row: 2; align-self: start; font-size: 11px; }
+  .airline-col .flight-source-badge { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+  .timing-col { padding: 0; width: 100%; justify-content: space-between; }
+  .time-block { min-width: 50px; }
+  .time-big { font-size: 18px; }
   .price-col {
-    grid-column: 1 / -1;
-    border-left: none;
-    border-top: 1px solid var(--gray-200);
-    padding: 12px 0 0;
-    text-align: left;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
-    min-width: 0;
+    border-left: none;
+    border-top: 1px dashed var(--gray-200);
+    padding: 12px 0 0;
+    gap: 8px 10px;
+    text-align: left;
+    width: 100%;
   }
-  .price-col .btn-book { margin-top: 0; margin-left: auto; }
-  .timing-col { padding: 0 8px 0 0; }
-  .time-big { font-size: 18px; }
-  .price-amount { font-size: 18px; }
+  .price-amount { order: 1; font-size: 22px; line-height: 1; margin: 0; }
+  .cheapest-tag { order: 2; margin: 0; }
+  .savings-tag { order: 3; margin: 0; }
+  .price-col .btn-book { order: 4; margin: 0 0 0 auto; padding: 10px 16px; font-size: 13px; flex-shrink: 0; }
+  .price-per { order: 5; flex-basis: 100%; margin: -2px 0 0; font-size: 11px; }
   .sort-pills { flex-wrap: wrap; }
   .results-topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
 }

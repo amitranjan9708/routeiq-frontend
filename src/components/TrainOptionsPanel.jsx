@@ -1,6 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { buildConfirmTktTrainUrl, getConfirmTktUrlForTrain } from '../utils/confirmTkt';
 import { formatTravelDate, formatTravelDateLong } from '../utils/formatTravelDate';
+import {
+  displayTrainPrice,
+  fareByClassRows,
+  minFareFromClasses,
+} from '../utils/trainFare';
 
 const INITIAL_VISIBLE = 6;
 
@@ -79,7 +84,8 @@ export const TrainOptionsPanel = ({
     } else if (sortBy === 'duration') {
       list.sort((a, b) => (a.duration || 0) - (b.duration || 0));
     } else if (sortBy === 'price') {
-      list.sort((a, b) => (a.cost || 0) - (b.cost || 0));
+      const priceKey = (t) => minFareFromClasses(t.fareByClass) ?? t.cost ?? 99999;
+      list.sort((a, b) => priceKey(a) - priceKey(b));
     }
     const rec = list.find((t) => t.isRecommended);
     if (rec) {
@@ -226,7 +232,10 @@ export const TrainOptionsPanel = ({
                         <span className="train-badge fast">Fastest</span>
                       )}
                     {sortBy === 'price' &&
-                      opt.cost === Math.min(...sorted.map((t) => t.cost || 99999)) && (
+                      (minFareFromClasses(opt.fareByClass) ?? opt.cost) ===
+                        Math.min(
+                          ...sorted.map((t) => minFareFromClasses(t.fareByClass) ?? t.cost ?? 99999)
+                        ) && (
                         <span className="train-badge cheap">Lowest fare</span>
                       )}
                   </div>
@@ -254,12 +263,47 @@ export const TrainOptionsPanel = ({
                 </div>
 
                 <div className="train-option-price">
-                  <span className="train-price-val">₹{opt.cost?.toLocaleString('en-IN')}</span>
-                  <span className="train-price-note">est.</span>
+                  {(() => {
+                    const p = displayTrainPrice(opt);
+                    return p.amount ? (
+                      <>
+                        {p.from && <span className="train-price-from">from</span>}
+                        <span className="train-price-val">{p.amount}</span>
+                        <span className="train-price-note">{p.note}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="train-price-val train-price-unknown">Fare —</span>
+                        {p.missingReason && (
+                          <span className="train-price-note" title={p.missingReason}>
+                            Not on erail
+                          </span>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
-              {(opt.runsOn || hasUsefulSeats(opt.seatAvailability)) && (
+              {fareByClassRows(opt.fareByClass).length > 0 && (
+                <div className="train-fares-inline" onClick={(e) => e.stopPropagation()}>
+                  <span className="train-fares-inline-label">By class</span>
+                  {fareByClassRows(opt.fareByClass).map((row) => (
+                    <span
+                      key={row.class}
+                      className={`train-fare-chip ${row.class === opt.fareClass ? 'highlight' : ''}`}
+                      title={`${row.class} General quota (erail.in)`}
+                    >
+                      <span className="train-fare-chip-cls">{row.class}</span>
+                      <span className="train-fare-chip-amt">₹{row.fare.toLocaleString('en-IN')}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {(opt.runsOn ||
+                hasUsefulSeats(opt.seatAvailability) ||
+                fareByClassRows(opt.fareByClass).length > 0) && (
                 <div className="train-option-meta">
                   {dateLabel && (
                     <span className="train-travel-date-chip">
@@ -294,8 +338,23 @@ export const TrainOptionsPanel = ({
 
               {isExpanded && (
                 <div className="train-option-expanded" onClick={(e) => e.stopPropagation()}>
+                  {fareByClassRows(opt.fareByClass).length > 0 && (
+                    <div className="train-fares-grid">
+                      <div className="train-fares-title">Fares by class (erail · General quota)</div>
+                      {fareByClassRows(opt.fareByClass).map((row) => (
+                        <div
+                          key={row.class}
+                          className={`train-fare-row ${row.class === opt.fareClass ? 'selected' : ''}`}
+                        >
+                          <span className="train-fare-class">{row.class}</span>
+                          <span className="train-fare-amt">₹{row.fare.toLocaleString('en-IN')}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {hasUsefulSeats(opt.seatAvailability) ? (
                     <div className="train-seats-grid">
+                      <div className="train-fares-title">Availability</div>
                       {opt.seatAvailability.map((s, i) => (
                         <span key={i} className="train-seat-chip">
                           {s}
