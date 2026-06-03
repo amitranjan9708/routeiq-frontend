@@ -106,7 +106,13 @@ function TrainOptionCard({
         <span className={`train-card-radio ${isSelected ? 'on' : ''}`} aria-hidden />
         <div className="train-card-identity">
           <div className="train-card-title-row">
-            <span className="train-card-no">{opt.trainNumber || '—'}</span>
+            <span className="train-card-no">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6, verticalAlign: -3 }}>
+                <rect width="16" height="16" x="4" y="3" rx="2"/>
+                <path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/>
+              </svg>
+              {opt.trainNumber || '—'}
+            </span>
             {badge && <span className={`train-card-badge train-card-badge--${badge.key}`}>{badge.label}</span>}
           </div>
           <p className="train-card-name">{shortTrainName(opt.trainName)}</p>
@@ -207,6 +213,7 @@ function TrainOptionCard({
 }
 
 export const TrainOptionsPanel = ({
+  embedded = false,
   options,
   totalCount,
   selectedKey,
@@ -273,10 +280,16 @@ export const TrainOptionsPanel = ({
   if (!options?.length && !loading) return null;
 
   return (
-    <div className="train-panel">
+    <div className={`train-panel${embedded ? ' train-panel--embedded' : ''}`}>
       <header className="train-panel-head">
         <div className="train-panel-head-text">
-          <h3 className="train-panel-title">Choose train</h3>
+          <h3 className="train-panel-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6, verticalAlign: -3 }}>
+              <rect width="16" height="16" x="4" y="3" rx="2"/>
+              <path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/>
+            </svg>
+            Choose train
+          </h3>
           <p className="train-panel-sub">
             {originName} → {destName}
             {dateLabel && <span> · {dateLabel}</span>}

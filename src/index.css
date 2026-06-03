@@ -1149,6 +1149,64 @@ body {
   overflow: hidden;
 }
 
+/* Train step: no extra box inside segment box (full width in route detail) */
+.segment-train-section {
+  margin: 16px 0 20px;
+}
+
+.train-panel--embedded {
+  margin-top: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.train-panel--embedded .train-panel-head {
+  padding: 0 0 10px;
+  background: transparent;
+  border-bottom: none;
+}
+
+.train-panel--embedded .train-panel-note-wrap {
+  margin: 0 0 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.train-panel--embedded .train-panel-note {
+  margin: 0;
+  padding: 10px 12px;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 8px;
+}
+
+.train-panel--embedded .train-panel-sort {
+  padding: 0 0 10px;
+  background: transparent;
+  border-bottom: none;
+}
+
+.train-panel--embedded .train-panel-list {
+  padding: 0;
+  gap: 12px;
+  max-height: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.train-panel--embedded .train-card {
+  border: 1px solid var(--gray-200);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.train-panel--embedded .train-panel-more-trains {
+  width: 100%;
+  margin: 12px 0 0;
+}
+
 .train-panel-head {
   display: flex;
   flex-direction: column;
@@ -1522,7 +1580,7 @@ body {
 .train-card-hub-ok {
   font-size: 11px;
   font-weight: 600;
-  color: #2e7d32;
+  color: var(--blue-primary);
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -1579,7 +1637,7 @@ body {
   margin-top: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: #0d7a4a;
+  color: var(--blue-primary);
   text-decoration: none;
 }
 
@@ -1908,6 +1966,48 @@ body {
   }
   .main-layout { grid-template-columns: 1fr; }
   .sidebar-panel { display: none; }
+
+  .detail-view {
+    border: none;
+    border-radius: 0;
+  }
+
+  .detail-header {
+    padding: 16px 14px;
+  }
+
+  .detail-body {
+    padding: 12px 10px 20px;
+  }
+
+  .segment-train-section {
+    margin-left: -10px;
+    margin-right: -10px;
+    width: calc(100% + 20px);
+  }
+
+  .train-panel--embedded .train-card {
+    padding: 14px 12px;
+    border-radius: 10px;
+  }
+
+  .train-card-timeline {
+    padding: 12px 10px;
+  }
+
+  .train-card-clock {
+    font-size: 16px;
+  }
+
+  .train-card-no {
+    font-size: 18px;
+  }
+
+  .train-panel--embedded .train-panel-more-trains {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+  }
   .flight-card-top {
     display: flex;
     flex-direction: column;

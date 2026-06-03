@@ -9,7 +9,6 @@ import { formatFlightRouteLabel, formatFlightSubtitle } from '../utils/flightDis
 import { buildResolvedItinerary } from '../utils/buildItinerary';
 import { exportItineraryPdf } from '../utils/exportItineraryPdf';
 import { API_BASE } from '../api/config';
-import { formatTrainPrice } from '../utils/trainFare';
 
 const TYPE_ICON = {
   FLIGHT: <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-3.5 3.5L3 15l-1.5 1.5c-.3.3-.3.8 0 1.1l3.4 3.4c.3.3.8.3 1.1 0L7.5 19.5 7 17l3.5-3.5 4 6c.4.6 1 .5 1.6 0l1.2-1.2c.5-.4.5-.9 0-1.2Z"/></svg>,
@@ -201,6 +200,38 @@ export const RouteDetail = ({ route, origin, destination, travelDate, onBack }) 
             const trainMeta = trainMetaBySeg[baseSeg.id] || {};
             const { flightSeg, cabToAirport: cabToHub } = connectionCtx;
 
+            if (isTrain) {
+              return (
+                <section key={baseSeg.id} className="segment-train-section" aria-label="Train segment">
+                  <TrainOptionsPanel
+                    embedded
+                    options={trainOptions || (isLoading ? [] : [seg])}
+                    totalCount={totalTrainsBySeg[baseSeg.id] ?? trainOptions?.length}
+                    selectedKey={selectedKey || seg.trainNumber || seg.id}
+                    onSelect={(opt) =>
+                      setSelectedTrainBySeg((prev) => ({
+                        ...prev,
+                        [baseSeg.id]: opt.trainNumber || opt.id,
+                      }))
+                    }
+                    formatDur={formatDur}
+                    originName={seg.originName}
+                    destName={seg.destinationName}
+                    loading={isLoading && !trainOptions?.length}
+                    onRefresh={() => handleFetchLiveTrain(baseSeg)}
+                    travelDate={trainOptions?.[0]?.travelDate || journeyDate}
+                    connectionBufferMins={trainMeta.connectionBufferMins ?? 120}
+                    cabToAirportMins={trainMeta.cabToAirportMins ?? cabToHub?.duration ?? 0}
+                    usedPreviousDay={trainMeta.usedPreviousDay}
+                    flightDepartureTime={trainMeta.flightDepartureTime ?? flightSeg?.departureTime}
+                    flightHubName={trainMeta.flightHubName ?? flightSeg?.originName}
+                    fromStationCode={seg.originStationCode}
+                    toStationCode={seg.destinationStationCode}
+                  />
+                </section>
+              );
+            }
+
             return (
               <div key={baseSeg.id} className="segment-row">
                 <div className="seg-header">
@@ -240,12 +271,6 @@ export const RouteDetail = ({ route, origin, destination, travelDate, onBack }) 
                         ) : null}
                       </span>
                     )}
-                    {isTrain && seg.trainNumber && (
-                      <span style={{ fontSize: 12, color: '#1341b1', fontWeight: 600 }}>
-                        {seg.trainNumber} • {seg.trainName?.split(' ').slice(-3).join(' ')}
-                        {seg.fareClass ? ` · ${seg.fareClass}` : ''}
-                      </span>
-                    )}
                     {seg.risk > 0.1 && (
                       <span
                         style={{
@@ -261,25 +286,7 @@ export const RouteDetail = ({ route, origin, destination, travelDate, onBack }) 
                       </span>
                     )}
                   </div>
-                  <div className="seg-price">
-                    {isTrain ? (
-                      (() => {
-                        const p = formatTrainPrice(seg);
-                        return p.amount ? (
-                          <>
-                            {p.amount}
-                            {p.fareClass && (
-                              <span className="seg-price-class"> {p.fareClass}</span>
-                            )}
-                          </>
-                        ) : (
-                          '—'
-                        );
-                      })()
-                    ) : (
-                      `₹${seg.cost?.toLocaleString('en-IN')}`
-                    )}
-                  </div>
+                  <div className="seg-price">₹{seg.cost?.toLocaleString('en-IN')}</div>
                 </div>
 
                 <div className="seg-body">
@@ -313,56 +320,7 @@ export const RouteDetail = ({ route, origin, destination, travelDate, onBack }) 
                     </>
                   )}
 
-                  {isTrain && (
-                    <TrainOptionsPanel
-                      options={trainOptions || (isLoading ? [] : [seg])}
-                      totalCount={totalTrainsBySeg[baseSeg.id] ?? trainOptions?.length}
-                      selectedKey={selectedKey || seg.trainNumber || seg.id}
-                      onSelect={(opt) =>
-                        setSelectedTrainBySeg((prev) => ({
-                          ...prev,
-                          [baseSeg.id]: opt.trainNumber || opt.id,
-                        }))
-                      }
-                      formatDur={formatDur}
-                      originName={seg.originName}
-                      destName={seg.destinationName}
-                      loading={isLoading && !trainOptions?.length}
-                      onRefresh={() => handleFetchLiveTrain(baseSeg)}
-                      travelDate={
-                        trainOptions?.[0]?.travelDate || journeyDate
-                      }
-                      connectionBufferMins={trainMeta.connectionBufferMins ?? 120}
-                      cabToAirportMins={
-                        trainMeta.cabToAirportMins ?? cabToHub?.duration ?? 0
-                      }
-                      usedPreviousDay={trainMeta.usedPreviousDay}
-                      flightDepartureTime={trainMeta.flightDepartureTime ?? flightSeg?.departureTime}
-                      flightHubName={trainMeta.flightHubName ?? flightSeg?.originName}
-                      fromStationCode={seg.originStationCode}
-                      toStationCode={seg.destinationStationCode}
-                    />
-                  )}
-
-                  {isTrain && (() => {
-                    const trainBookUrl = getConfirmTktUrlForTrain(
-                      seg,
-                      trainOptions?.[0]?.travelDate || journeyDate
-                    );
-                    return trainBookUrl ? (
-                      <a
-                        href={trainBookUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="book-confirmtkt-btn"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        🚆 Book train on ConfirmTkt ↗
-                      </a>
-                    ) : null;
-                  })()}
-
-                  {!isTrain && hasUsefulSeats(seg.seatAvailability) && (
+                  {hasUsefulSeats(seg.seatAvailability) && (
                     <div className="train-seats-inline">
                       {seg.seatAvailability.map((s, i) => (
                         <span key={i} className="train-seat-chip">
