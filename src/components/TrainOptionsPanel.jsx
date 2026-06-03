@@ -7,7 +7,7 @@ import {
   minFareFromClasses,
 } from '../utils/trainFare';
 
-const INITIAL_VISIBLE = 6;
+const INITIAL_VISIBLE = 3;
 
 const parseTime = (t) => {
   if (!t) return 9999;
@@ -251,7 +251,7 @@ export const TrainOptionsPanel = ({
   };
 
   const [sortBy, setSortBy] = useState('departure');
-  const [showAll, setShowAll] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [expandedId, setExpandedId] = useState(null);
   const [noteOpen, setNoteOpen] = useState(false);
 
@@ -273,9 +273,9 @@ export const TrainOptionsPanel = ({
     return list;
   }, [options, sortBy]);
 
-  const visible = showAll ? sorted : sorted.slice(0, INITIAL_VISIBLE);
+  const visible = sorted.slice(0, visibleCount);
   const total = totalCount ?? sorted.length;
-  const hidden = sorted.length - visible.length;
+  const hidden = Math.max(0, sorted.length - visible.length);
 
   if (!options?.length && !loading) return null;
 
@@ -390,16 +390,18 @@ export const TrainOptionsPanel = ({
         })}
       </div>
 
-      {hidden > 0 && (
-        <button type="button" className="train-panel-more-trains" onClick={() => setShowAll(true)}>
-          Show {hidden} more
-        </button>
-      )}
-      {showAll && sorted.length > INITIAL_VISIBLE && (
-        <button type="button" className="train-panel-more-trains" onClick={() => setShowAll(false)}>
-          Show fewer
-        </button>
-      )}
+      <div style={{ display: 'flex', gap: '8px' }}>
+        {hidden > 0 && (
+          <button type="button" className="train-panel-more-trains" style={{ flex: 1 }} onClick={() => setVisibleCount(v => v + 3)}>
+            Show {Math.min(3, hidden)} more
+          </button>
+        )}
+        {visibleCount > INITIAL_VISIBLE && (
+          <button type="button" className="train-panel-more-trains" style={{ flex: 1 }} onClick={() => setVisibleCount(INITIAL_VISIBLE)}>
+            Show fewer
+          </button>
+        )}
+      </div>
     </div>
   );
 };
