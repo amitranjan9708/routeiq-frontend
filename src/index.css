@@ -1156,6 +1156,7 @@ body {
   padding: 14px 16px 10px;
   background: linear-gradient(180deg, #e8f5e9 0%, #f1f8f4 100%);
   border-bottom: 1px solid #c8e6c9;
+  flex-wrap: wrap;
 }
 
 .train-options-title {
@@ -1344,16 +1345,30 @@ body {
 
 @media (max-width: 640px) {
   .train-option-main {
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 
+      "select info price"
+      "select times times";
   }
-  .train-option-times {
-    grid-column: 1 / -1;
+  .train-option-select { grid-area: select; }
+  .train-option-info { grid-area: info; }
+  .train-option-price { grid-area: price; text-align: right; }
+  .train-option-times { 
+    grid-area: times; 
+    margin-top: 8px;
+    background: #f8f9fa;
+    padding: 8px;
+    border-radius: 6px;
   }
-  .train-option-price {
-    grid-column: 2;
-    text-align: right;
+  .train-options-header-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
   }
+  .train-time-block { text-align: left; }
+  .train-time-block.align-right { text-align: right; }
+  .train-option-card { padding: 10px; }
 }
 
 .train-radio {
@@ -1772,9 +1787,94 @@ body {
 
 /* ── RESPONSIVE ── */
 @media (max-width: 760px) {
-  .search-fields { grid-template-columns: 1fr 44px 1fr; }
-  .search-fields .date-field-calendar, .search-fields .pax-field, .btn-search-main { grid-column: span 3; }
-  .swap-btn { margin-top: 22px; }
+  .search-box {
+    padding: 20px 16px;
+    margin: -40px 0 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  }
+
+  .search-tabs {
+    margin-bottom: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    white-space: nowrap;
+    padding-bottom: 4px;
+  }
+  .search-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .search-fields { 
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    border: none;
+    background: transparent;
+  }
+
+  .search-fields > .field-group {
+    border-right: none;
+  }
+
+  .search-fields > .field-group:nth-child(1) {
+    grid-column: 1 / -1;
+    border: 1.5px solid var(--border);
+    border-bottom: 1px dashed var(--gray-300);
+    border-radius: 12px 12px 0 0;
+    background: var(--gray-50);
+  }
+
+  .search-fields > .field-group:nth-child(3) {
+    grid-column: 1 / -1;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    background: var(--gray-50);
+  }
+
+  .swap-btn { 
+    grid-column: 1 / -1;
+    justify-self: end;
+    margin: -24px 24px -24px 0;
+    position: relative;
+    z-index: 10;
+    transform: rotate(90deg);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--blue-primary);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .search-fields .field-group.date-field-calendar {
+    grid-column: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--gray-50);
+  }
+
+  .search-fields .field-group.narrow:not(.date-field-calendar) {
+    grid-column: 2;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--gray-50);
+    width: auto;
+  }
+
+  .search-fields .btn-search-main {
+    grid-column: 1 / -1;
+    border-radius: 12px;
+    padding: 16px;
+    height: auto;
+    font-size: 16px;
+    margin-top: 8px;
+    background: linear-gradient(135deg, var(--blue-primary), var(--blue-dark));
+    box-shadow: 0 4px 12px rgba(26, 86, 219, 0.3);
+  }
   .main-layout { grid-template-columns: 1fr; }
   .sidebar-panel { display: none; }
   .flight-card-top {
